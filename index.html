@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SDIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10283c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SDIS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;height:100%;background:#10283c;font-family:'Segoe UI',Inter,Roboto,Arial,sans-serif;color:#fff}
+#app{position:fixed;inset:0;border:0;width:100%;height:100%;background:#fff;padding:env(safe-area-inset-top) 0 0}
+.box{max-width:460px;margin:12vh auto 0;padding:24px;text-align:center}
+.box img{width:96px;height:96px;border-radius:22px}
+.box h1{font-size:1.4rem;margin:16px 0 4px}.box p{color:#b9c9d4;line-height:1.5;margin:6px 0 16px}
+input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #2c4a60;background:#0b1d2b;color:#fff;font-size:1rem}
+button,a.btn{display:inline-block;margin-top:12px;padding:12px 22px;border-radius:999px;border:0;background:#f4cf4f;color:#1a1704;font-weight:700;font-size:1rem;text-decoration:none;cursor:pointer}
+#bar{position:fixed;right:10px;bottom:10px;display:none;gap:8px;z-index:5}
+#bar button{margin:0;padding:9px 16px;box-shadow:0 4px 14px #0006}
+.err{color:#ff9c8f}
+</style>
+</head>
+<body>
+<div id="setup" class="box" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <h1>Schools Division Information System</h1>
+  <p>Paste the SDIS web app link from the Division Office (it ends in <b>/exec</b>). This is asked only once on this device.</p>
+  <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url">
+  <div id="msg" class="err"></div>
+  <button id="save">Open SDIS</button>
+</div>
+<div id="offline" class="box" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <h1>No internet connection</h1>
+  <p>SDIS needs an internet connection to load the Division data. Reconnect and try again.</p>
+  <button onclick="location.reload()">Try again</button>
+</div>
+<iframe id="app" title="SDIS" hidden allow="clipboard-write; fullscreen" referrerpolicy="no-referrer"></iframe>
+<div id="bar"><button id="install">Install app</button></div>
+<script>
+(function(){
+  var KEY='sdis_exec_url';
+  function good(u){return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec(\?.*)?$/.test(u||'');}
+  var url=(window.SDIS_EXEC_URL||'').trim()||(function(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}})();
+  var $=function(i){return document.getElementById(i)};
+  function show(){
+    if(!navigator.onLine){$('offline').hidden=false;return;}
+    $('setup').hidden=true;$('app').hidden=false;$('app').src=url;
+  }
+  if(good(url)) show();
+  else{
+    $('setup').hidden=false;
+    $('save').onclick=function(){var v=$('url').value.trim();
+      if(!good(v)){$('msg').textContent='That is not an SDIS web app link. It should start with https://script.google.com/ and end with /exec';return;}
+      try{localStorage.setItem(KEY,v)}catch(e){} url=v;show();};
+  }
+  window.addEventListener('online',function(){if(good(url)&&$('app').hidden){$('offline').hidden=true;show();}});
+  // Install button (Chrome, Edge, Android). On iPhone use Share > Add to Home Screen.
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('bar').style.display='flex';});
+  $('install').onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;$('bar').style.display='none';});};
+  window.addEventListener('appinstalled',function(){$('bar').style.display='none';});
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+})();
+</script>
+</body>
+</html>
