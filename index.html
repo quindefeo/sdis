@@ -41,11 +41,12 @@ button,a.btn{display:inline-block;margin-top:12px;padding:12px 22px;border-radiu
 </div>
 <iframe id="app" title="SDIS" hidden allow="clipboard-write; fullscreen" referrerpolicy="no-referrer"></iframe>
 <div id="bar"><button id="install">Install app</button></div>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 (function(){
   var KEY='sdis_exec_url';
-  function good(u){return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec(\?.*)?$/.test(u||'');}
-  var url=(window.SDIS_EXEC_URL||'').trim()||(function(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}})();
+  function good(u){return /^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test((u||'').trim());}
+  var cfg=(window.SDIS_EXEC_URL||'').trim();var url=cfg||(function(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}})();
   var $=function(i){return document.getElementById(i)};
   function show(){
     if(!navigator.onLine){$('offline').hidden=false;return;}
